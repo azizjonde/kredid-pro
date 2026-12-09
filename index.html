@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENTERPRISE CRM — Biznes va Savdo Analitikasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { background-color: #f8fafc; color: #0f172a; min-height: 100vh; }
+  </style>
+</head>
+<body class="pb-14">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-black text-lg text-slate-900">ENTERPRISE <span class="text-indigo-600">CRM</span></div>
+          <div class="text-xs text-slate-500">Savdo va Mijozlar Boshqaruv Paneli • Muallif: Azizjon</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="crmSearch" type="text" oninput="renderOrdersTable()" placeholder="Mijoz yoki loyiha qidirish..." class="border border-slate-300 rounded-xl pl-9 pr-3.5 py-2 text-xs sm:text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <img
+          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80"
+          alt="Menejer profili"
+          class="w-9 h-9 rounded-full object-cover border border-slate-300"
+          onerror="this.src='https://placehold.co/100x100/e0e7ff/4338ca?text=CRM'"
+        />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- KPI Ko'rsatkichlar -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>Oylik Tushum</span>
+          <i data-lucide="wallet" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <div id="kpiRevenue" class="text-2xl font-black text-slate-900 mt-1">0 so‘m</div>
+        <div class="text-xs font-bold text-emerald-600 mt-1">+18.4% o‘tgan oyga nisbatan</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>Jami Bitimlar</span>
+          <i data-lucide="briefcase" class="w-4 h-4 text-sky-600"></i>
+        </div>
+        <div id="kpiDeals" class="text-2xl font-black text-slate-900 mt-1">0</div>
+        <div class="text-xs font-bold text-indigo-600 mt-1">Faol savdo oqimi</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>Yakunlangan Bitimlar</span>
+          <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div id="kpiClosed" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        <div class="text-xs text-slate-500 mt-1">To‘lov tasdiqlangan</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>O‘rtacha Chek</span>
+          <i data-lucide="trending-up" class="w-4 h-4 text-amber-600"></i>
+        </div>
+        <div id="kpiAvg" class="text-2xl font-black text-slate-900 mt-1">0 so‘m</div>
+        <div class="text-xs text-slate-500 mt-1">Bitta bitim bo‘yicha</div>
+      </div>
+    </section>
+
+    <!-- Grafik va Yangi Bitim -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-base text-slate-900">Haftalik Savdo Dinamikasi (mln so‘m)</h2>
+          <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">2026 Dekabr</span>
+        </div>
+        <div id="barChart" class="h-52 flex items-end justify-between gap-2 sm:gap-4 pt-6 px-2 border-b border-slate-100"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+        <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i>
+          <span>Yangi Bitim Qo‘shish</span>
+        </h2>
+        <form id="dealForm" class="space-y-3">
+          <input id="clientName" type="text" required placeholder="Mijoz yoki kompaniya nomi" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <input id="dealTitle" type="text" required placeholder="Xizmat yoki mahsulot" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <input id="dealAmount" type="number" required min="10000" placeholder="Summa (so‘m)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer transition">
+            Bitimni Saqlash
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- Bitimlar Jadvali -->
+    <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-extrabold text-base text-slate-900">Mijozlar va Buyurtmalar Ro‘yxati</h2>
+        <div class="flex gap-1.5 text-xs">
+          <button onclick="setStatusFilter('all')" id="sflt-all" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer">Barchasi</button>
+          <button onclick="setStatusFilter('pending')" id="sflt-pending" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold cursor-pointer">Jarayonda</button>
+          <button onclick="setStatusFilter('paid')" id="sflt-paid" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold cursor-pointer">To‘langan</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Mijoz</th>
+              <th class="py-3 px-4">Xizmat / Mahsulot</th>
+              <th class="py-3 px-4">Summa</th>
+              <th class="py-3 px-4">Holat</th>
+              <th class="py-3 px-4 text-right">Amal</th>
+            </tr>
+          </thead>
+          <tbody id="dealsTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const WEEKLY_DATA = [
+      { day: 'Du', val: 14 },
+      { day: 'Se', val: 21 },
+      { day: 'Cho', val: 18 },
+      { day: 'Pa', val: 29 },
+      { day: 'Ju', val: 35 },
+      { day: 'Sha', val: 24 },
+      { day: 'Ya', val: 19 }
+    ];
+
+    let deals = JSON.parse(localStorage.getItem('crm_deals_v2') || JSON.stringify([
+      { id: 1, client: 'Apex Logistics', title: 'Korporativ veb-portal', amount: 12500000, status: 'paid' },
+      { id: 2, client: 'Dilshodbek M.', title: 'Mobil ilova dizayni', amount: 6800000, status: 'pending' },
+      { id: 3, client: 'Silk Road Trade', title: 'CRM tizimi integratsiyasi', amount: 9400000, status: 'paid' },
+      { id: 4, client: 'Kamola S.', title: 'Brending va logotip', amount: 3200000, status: 'pending' }
+    ]));
+
+    let statusFilter = 'all';
+
+    function refreshIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderBarChart() {
+      const box = document.getElementById('barChart');
+      const maxVal = Math.max(...WEEKLY_DATA.map(d => d.val));
+      box.innerHTML = '';
+      WEEKLY_DATA.forEach(d => {
+        const pct = Math.round((d.val / maxVal) * 100);
+        const col = document.createElement('div');
+        col.className = 'flex-1 flex flex-col items-center gap-2 h-full justify-end';
+        col.innerHTML = `
+          <span class="text-[11px] font-bold text-slate-700">${d.val}m</span>
+          <div class="w-full max-w-[44px] rounded-t-xl bg-gradient-to-t from-indigo-600 to-sky-400 transition-all" style="height: ${pct}%"></div>
+          <span class="text-xs font-semibold text-slate-500">${d.day}</span>
+        `;
+        box.appendChild(col);
+      });
+    }
+
+    function updateKPIs() {
+      const totalRev = deals.reduce((a, b) => a + b.amount, 0);
+      const paidCount = deals.filter(d => d.status === 'paid').length;
+      const avg = deals.length ? Math.round(totalRev / deals.length) : 0;
+
+      document.getElementById('kpiRevenue').textContent = totalRev.toLocaleString('uz-UZ') + ' so‘m';
+      document.getElementById('kpiDeals').textContent = deals.length;
+      document.getElementById('kpiClosed').textContent = paidCount;
+      document.getElementById('kpiAvg').textContent = avg.toLocaleString('uz-UZ') + ' so‘m';
+    }
+
+    function setStatusFilter(s) {
+      statusFilter = s;
+      ['all', 'pending', 'paid'].forEach(k => {
+        const btn = document.getElementById('sflt-' + k);
+        btn.className = k === s
+          ? 'px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold cursor-pointer';
+      });
+      renderOrdersTable();
+    }
+
+    function toggleDealStatus(id) {
+      const item = deals.find(d => d.id === id);
+      if (!item) return;
+      item.status = item.status === 'paid' ? 'pending' : 'paid';
+      localStorage.setItem('crm_deals_v3', JSON.stringify(deals));
+      updateKPIs();
+      renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+      const q = document.getElementById('crmSearch').value.trim().toLowerCase();
+      const tbody = document.getElementById('dealsTbody');
+      const filtered = deals.filter(d => {
+        const okStatus = statusFilter === 'all' || d.status === statusFilter;
+        const okQuery = !q || d.client.toLowerCase().includes(q) || d.title.toLowerCase().includes(q);
+        return okStatus && okQuery;
+      });
+
+      tbody.innerHTML = '';
+      filtered.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-slate-900">${d.client}</td>
+          <td class="py-3 px-4 text-slate-600">${d.title}</td>
+          <td class="py-3 px-4 font-extrabold text-slate-900">${d.amount.toLocaleString('uz-UZ')} so‘m</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+              d.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }">
+              ${d.status === 'paid' ? 'To‘langan' : 'Jarayonda'}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="toggleDealStatus(${d.id})" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
+              Holatni almashtirish
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('dealForm').addEventListener('submit', e => {
+      e.preventDefault();
+      deals.unshift({
+        id: Date.now(),
+        client: document.getElementById('clientName').value.trim(),
+        title: document.getElementById('dealTitle').value.trim(),
+        amount: Number(document.getElementById('dealAmount').value),
+        status: 'pending'
+      });
+      localStorage.setItem('crm_deals_v3', JSON.stringify(deals));
+      e.target.reset();
+      updateKPIs();
+      renderOrdersTable();
+    });
+
+    renderBarChart();
+    updateKPIs();
+    renderOrdersTable();
+    refreshIcons();
+  </script>
+</body>
+</html>
